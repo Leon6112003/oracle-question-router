@@ -1,0 +1,122 @@
+=== Majority-class baseline (validation) ===
+accuracy : 0.500
+macro F1 : 0.111
+
+                 precision    recall  f1-score   support
+
+  comms_formula       0.00      0.00      0.00         2
+cooling_formula       0.00      0.00      0.00         1
+        general       0.50      1.00      0.67         9
+   oxygen_table       0.00      0.00      0.00         2
+    power_order       0.00      0.00      0.00         2
+    reboot_code       0.00      0.00      0.00         2
+
+       accuracy                           0.50        18
+      macro avg       0.08      0.17      0.11        18
+   weighted avg       0.25      0.50      0.33        18
+
+confusion matrix (rows = true, columns = predicted):
+labels: comms_formula, cooling_formula, general, oxygen_table, power_order, reboot_code
+comms_formula     0   0   2   0   0   0
+cooling_formula   0   0   1   0   0   0
+general           0   0   9   0   0   0
+oxygen_table      0   0   2   0   0   0
+power_order       0   0   2   0   0   0
+reboot_code       0   0   2   0   0   0
+
+wrong predictions: 9 of 18
+  "which breaker do I flip first in protocol A restore"  true=power_order  predicted=general
+  "what are the three valve settings for emergency"  true=oxygen_table  predicted=general
+  "how many MHz does each beacon add"  true=comms_formula  predicted=general
+  "the terminal asks for a code, what do I enter"  true=reboot_code  predicted=general
+  "breaker order A restore"  true=power_order  predicted=general
+  "emergency valves numbers"  true=oxygen_table  predicted=general
+  "mhz per beacon"  true=comms_formula  predicted=general
+  "terminal wants code what now"  true=reboot_code  predicted=general
+  "how much flow"  true=cooling_formula  predicted=general
+
+=== TF-IDF + logistic regression (validation) ===
+accuracy : 0.833
+macro F1 : 0.774
+
+                 precision    recall  f1-score   support
+
+  comms_formula       1.00      1.00      1.00         2
+cooling_formula       1.00      1.00      1.00         1
+        general       0.80      0.89      0.84         9
+   oxygen_table       1.00      1.00      1.00         2
+    power_order       0.67      1.00      0.80         2
+    reboot_code       0.00      0.00      0.00         2
+
+       accuracy                           0.83        18
+      macro avg       0.74      0.81      0.77        18
+   weighted avg       0.75      0.83      0.79        18
+
+confusion matrix (rows = true, columns = predicted):
+labels: comms_formula, cooling_formula, general, oxygen_table, power_order, reboot_code
+comms_formula     2   0   0   0   0   0
+cooling_formula   0   1   0   0   0   0
+general           0   0   8   0   1   0
+oxygen_table      0   0   0   2   0   0
+power_order       0   0   0   0   2   0
+reboot_code       0   0   2   0   0   0
+
+wrong predictions: 3 of 18
+  "the terminal asks for a code, what do I enter"  true=reboot_code  predicted=general
+  "what's the best way to play the first shift"  true=general  predicted=power_order
+  "terminal wants code what now"  true=reboot_code  predicted=general
+
+=== 5-fold group-aware cross-validation (train + val) ===
+accuracy : 0.773
+macro F1 : 0.724
+
+                 precision    recall  f1-score   support
+
+  comms_formula       0.70      0.64      0.67        11
+cooling_formula       0.73      0.73      0.73        11
+        general       0.80      0.87      0.83        55
+   oxygen_table       1.00      0.91      0.95        11
+    power_order       0.80      0.73      0.76        11
+    reboot_code       0.44      0.36      0.40        11
+
+       accuracy                           0.77       110
+      macro avg       0.75      0.71      0.72       110
+   weighted avg       0.77      0.77      0.77       110
+
+confusion matrix (rows = true, columns = predicted):
+labels: comms_formula, cooling_formula, general, oxygen_table, power_order, reboot_code
+comms_formula     7   2   2   0   0   0
+cooling_formula   2   8   1   0   0   0
+general           1   1  48   0   1   4
+oxygen_table      0   0   1  10   0   0
+power_order       0   0   2   0   8   1
+reboot_code       0   0   6   0   1   4
+
+wrong predictions: 25 of 110
+  "do i go lowest to highest voltage or the other way round"  true=power_order  predicted=general
+  "what's the order for the power breakers when restoring power"  true=power_order  predicted=general
+  "how do I work out the distress frequency"  true=comms_formula  predicted=general
+  "comms frequency formula"  true=comms_formula  predicted=cooling_formula
+  "what's the extra flow when the reactor is in surge"  true=cooling_formula  predicted=general
+  "cooling formula please"  true=cooling_formula  predicted=comms_formula
+  "how does the reboot code work"  true=reboot_code  predicted=general
+  "pads flash in a sequence, what order do I press them in protocol B"  true=reboot_code  predicted=power_order
+  "what does it cost to see the pad sequence again"  true=reboot_code  predicted=general
+  "what does a mistake cost me"  true=general  predicted=reboot_code
+  "what is the reboot terminal"  true=general  predicted=reboot_code
+  "low to high or high to low breakers"  true=power_order  predicted=reboot_code
+  "comms formula"  true=comms_formula  predicted=cooling_formula
+  "cooling formula"  true=cooling_formula  predicted=comms_formula
+  "reboot code how"  true=reboot_code  predicted=general
+  "cost to replay pad sequence"  true=reboot_code  predicted=general
+  "mistake cost"  true=general  predicted=reboot_code
+  "cooling room how"  true=general  predicted=cooling_formula
+  "hazards and repairs link"  true=general  predicted=comms_formula
+  "reboot terminal what is it"  true=general  predicted=reboot_code
+  "what freq do i enter"  true=comms_formula  predicted=general
+  "what are the three valve settings for emergency"  true=oxygen_table  predicted=general
+  "the terminal asks for a code, what do I enter"  true=reboot_code  predicted=general
+  "what's the best way to play the first shift"  true=general  predicted=power_order
+  "terminal wants code what now"  true=reboot_code  predicted=general
+
+(test set not evaluated: run with --test once, at the very end)

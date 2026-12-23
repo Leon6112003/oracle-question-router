@@ -1,0 +1,79 @@
+# oracle-question-router
+
+A small machine learning project: train a model that reads a player's question and decides how ORACLE, the offline help assistant in my game [Last Station](https://github.com/Leon6112003/last-station), should answer it.
+
+ORACLE currently routes questions with hand-written logic: rule questions (breaker order, oxygen valves, comms frequency, coolant flow, reboot code) are answered by deterministic code, and everything else goes to a local LLM. This project asks whether a trained text classifier can make the same decision, and where it fails.
+
+**Status:** baseline done (TF-IDF + logistic regression). More models and a larger, independent test set are planned.
+
+## Task
+
+Predict one of six labels from a short question:
+
+| Label | Manual page |
+|---|---|
+| `power_order` | Power: breaker order |
+| `oxygen_table` | Oxygen: valve settings |
+| `comms_formula` | Comms: frequency formula |
+| `cooling_formula` | Cooling formula |
+| `reboot_code` | Reboot code |
+| `general` | Any of the other 26 manual pages |
+
+## Data
+
+The 130 questions were drafted with an AI assistant, then reviewed and accepted by me. A friend-written test set is planned, because AI-written questions may be easier than real player typing.
+
+- 70 groups: each formal question has a casual rewrite ("breaker order A restore"), and 10 hard cases are included (rule-sounding questions that are `general`, and vague rule questions).
+- Columns: `id`, `group`, `question`, `label`, `source`. See [data/LABELS.md](data/LABELS.md).
+- **Split:** group-aware and stratified by label, seed 42 ([scripts/split_data.py](scripts/split_data.py)). All rows in a group stay in the same split, so a question and its casual twin never end up in training and testing separately (that would be data leakage).
+
+| Split | Rows | Groups |
+|---|---|---|
+| train | 92 | 50 |
+| validation | 18 | 10 |
+| test | 20 | 10 |
+
+## Baseline
+
+TF-IDF word 1- and 2-grams with a logistic regression classifier (class weights balanced). Code: [scripts/baseline.py](scripts/baseline.py).
+
+| Model | Accuracy | Macro F1 |
+|---|---|---|
+| Always predict `general` (validation) | 0.50 | 0.11 |
+| TF-IDF + logistic regression (validation, 18 rows) | 0.83 | 0.77 |
+| TF-IDF + logistic regression, 5-fold group-aware cross-validation (110 rows) | 0.77 | 0.72 |
+
+The validation set is tiny, so the cross-validation row is the more reliable estimate. The test set has not been evaluated yet.
+
+Per-label F1 in cross-validation: `oxygen_table` 0.95, `general` 0.83, `power_order` 0.76, `cooling_formula` 0.73, `comms_formula` 0.67, `reboot_code` 0.40.
+
+### Error analysis
+
+- `reboot_code` is often predicted as `general`. The manual's separate "Reboot terminal" page is `general`, so the two topics share vocabulary.
+- "comms formula" and "cooling formula" are sometimes swapped: in very short questions the word "formula" outweighs "comms" or "cooling".
+- Short casual questions fail more often than formal ones.
+
+## Limitations
+
+- Small dataset (130 questions); validation and test sets have only 1 to 2 questions per rule label, so one mistake moves the scores a lot.
+- The data is AI-drafted, so results may be optimistic compared with real players.
+- I have not yet compared the model with ORACLE's hand-written router on the same questions.
+
+## Next steps
+
+1. Character n-grams (typos and abbreviations such as "o2", "freq").
+2. Sentence embeddings, then a small fine-tuned transformer.
+3. About 100 more questions, plus about 30 written by a classmate as an independent test set.
+4. Compare against ORACLE's hand-written router.
+5. Evaluate on the test set once, at the end.
+
+## Reproduce
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python scripts/split_data.py
+.venv/bin/python scripts/baseline.py
+```
+
+Requires Python 3 and scikit-learn 1.10.0.
