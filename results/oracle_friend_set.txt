@@ -1,0 +1,10 @@
+ORACLE router on friend_test.csv (35 questions, authorship unverified)
+6-label accuracy : 0.886
+6-label macro F1 : 0.889
+rule-vs-general accuracy: 0.914
+per-label F1: comms_formula=1.00, cooling_formula=0.89, general=0.87, oxygen_table=0.89, power_order=0.89, reboot_code=0.80
+wrong: 4 of 35
+  "i flipped one and nothing happened, whats the right sequence?"  true=power_order  oracle=reboot_code  top pages: modifiers|reboot_code|power_order
+  "can you tell me the target numbers for the oxygen controls?"  true=oxygen_table  oracle=general  top pages: oxygen_overview|hazard_links|reserve_timer
+  "where do i start with the cooling calculation? need the right amount"  true=cooling_formula  oracle=general  top pages: cooling_overview|hazard_links|cooling_formula
+  "i saw the pattern but it disappears, how am i meant to input it?"  true=reboot_code  oracle=general  top pages: hints
