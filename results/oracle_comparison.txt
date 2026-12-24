@@ -1,30 +1,42 @@
-Rows scored: 110 (train + validation). Test set not used.
+Rows scored: 132 (train + validation). Test set not used.
 
                                                 ORACLE router  Trained model F
-6-label accuracy                                        0.945            0.889
-6-label macro F1                                        0.943            0.879
-rule-vs-general accuracy (ORACLE's real decision)          0.955            0.893
-rule-vs-general macro F1                                0.954            0.892
+6-label accuracy                                        0.894            0.903
+6-label macro F1                                        0.890            0.896
+rule-vs-general accuracy (ORACLE's real decision)          0.909            0.911
+rule-vs-general macro F1                                0.909            0.911
 
 Per-label F1:
 label                ORACLE  Model F
-comms_formula          0.91     0.83
-cooling_formula        1.00     0.91
-general                0.95     0.90
-oxygen_table           0.92     0.97
-power_order            1.00     0.95
-reboot_code            0.88     0.71
+comms_formula          0.81     0.87
+cooling_formula        1.00     0.94
+general                0.90     0.91
+oxygen_table           0.85     0.96
+power_order            0.92     0.97
+reboot_code            0.85     0.72
 
-ORACLE router: 6 wrong of 110. Mistakes by (true -> predicted):
+ORACLE router: 14 wrong of 132. Mistakes by (true -> predicted):
+  general -> reboot_code: 3
+  general -> comms_formula: 2
   general -> oxygen_table: 2
-  general -> reboot_code: 2
-  general -> comms_formula: 1
+  oxygen_table -> general: 2
+  comms_formula -> general: 2
   comms_formula -> reboot_code: 1
+  power_order -> reboot_code: 1
+  power_order -> general: 1
 
 ORACLE's wrong answers:
+  "what is the difference between protocol A and protocol B"  true=general  oracle=comms_formula
   "how do I change the graphics settings"  true=general  oracle=oxygen_table
   "what is the reboot terminal"  true=general  oracle=reboot_code
+  "protocol a vs b"  true=general  oracle=comms_formula
   "graphics settings change"  true=general  oracle=oxygen_table
   "reboot terminal what is it"  true=general  oracle=reboot_code
-  "what does protocol B change"  true=general  oracle=comms_formula
   "what freq do i enter"  true=comms_formula  oracle=reboot_code
+  "i keep turning the wrong one on lol whats the order"  true=power_order  oracle=reboot_code
+  "do i just flick these switches one by one or what"  true=power_order  oracle=general
+  "what numbers am i supposed to put on these oxygen things"  true=oxygen_table  oracle=general
+  "help what numbers go on each valve??"  true=oxygen_table  oracle=general
+  "im stuck on the radio thing, what do i add up?"  true=comms_formula  oracle=general
+  "if i mess this up can i try again or nah"  true=general  oracle=reboot_code
+  "where am i meant to get the radio number from"  true=comms_formula  oracle=general

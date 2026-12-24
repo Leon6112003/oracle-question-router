@@ -1,8 +1,8 @@
 model                                                             CV acc     CV macro F1   reboot_code F1
 ---------------------------------------------------------------------------------------------------------
-E. words + chars + linear SVM (from compare_models.py)      0.864+/-0.008    0.831+/-0.014     0.630+/-0.05
-F. sentence embeddings (MiniLM) + logistic regression       0.889+/-0.004    0.879+/-0.005     0.715+/-0.02
-G. embeddings + char 2-5 grams + logistic regression        0.871+/-0.011    0.854+/-0.011     0.644+/-0.05
+E. words + chars + linear SVM (from compare_models.py)      0.885+/-0.011    0.874+/-0.011     0.681+/-0.04
+F. sentence embeddings (MiniLM) + logistic regression       0.903+/-0.007    0.896+/-0.009     0.723+/-0.03
+G. embeddings + char 2-5 grams + logistic regression        0.903+/-0.003    0.898+/-0.004     0.709+/-0.01
 
 Embedding model: sentence-transformers/all-MiniLM-L6-v2 (pretrained, not fine-tuned).
-CV = group-aware 5-fold on train+val (110 rows), repeated over seeds [0, 1, 2, 3, 4]. Test set not used.
+CV = group-aware 5-fold on train+val (132 rows), repeated over seeds [0, 1, 2, 3, 4]. Test set not used.

@@ -86,7 +86,7 @@ def main():
 
     lines += ["",
               f"CV = group-aware 5-fold on train+val ({len(yall)} rows), repeated over seeds {SEEDS}.",
-              "Validation has only 18 rows, so treat its numbers as rough. The test set was not used."]
+              f"Validation has only {len(yva)} rows, so treat its numbers as rough. The test set was not used."]
     text = "\n".join(lines)
     print(text)
     RESULTS.mkdir(exist_ok=True)

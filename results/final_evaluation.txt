@@ -1,0 +1,35 @@
+STEP 1: choosing the combination (cross-validation on train+val, macro F1, mean over 5 seeds)
+  router first, model fills in       0.912
+  model first, router backs up       0.921
+  model F alone                      0.896
+  router alone                       0.890
+  chosen combination: model first, router backs up
+
+STEP 2: final scores (models trained on 132 train+val rows; test sets used once)
+
+internal test split: 28 questions
+  system                                                  acc  macro F1  rule-vs-general acc
+  ORACLE router                                         0.964     0.968                0.964
+  A. word n-grams + LR (baseline)                       0.821     0.748                0.893
+  E. words+chars + SVM                                  0.821     0.748                0.893
+  F. embeddings + LR                                    1.000     1.000                1.000
+  Combination: model first, router backs up             0.964     0.968                0.964
+
+classmate set (friend_test.csv): 35 questions
+  system                                                  acc  macro F1  rule-vs-general acc
+  ORACLE router                                         0.886     0.889                0.914
+  A. word n-grams + LR (baseline)                       0.914     0.914                0.943
+  E. words+chars + SVM                                  0.914     0.923                0.914
+  F. embeddings + LR                                    0.971     0.974                0.971
+  Combination: model first, router backs up             0.971     0.974                0.971
+
+  wrong answers on the classmate set, per system:
+  ORACLE router: 4 wrong
+     "i flipped one and nothing happened, whats the right sequence?"  true=power_order  predicted=reboot_code
+     "can you tell me the target numbers for the oxygen controls?"  true=oxygen_table  predicted=general
+     "where do i start with the cooling calculation? need the right "  true=cooling_formula  predicted=general
+     "i saw the pattern but it disappears, how am i meant to input i"  true=reboot_code  predicted=general
+  F. embeddings + LR: 1 wrong
+     "i saw the pattern but it disappears, how am i meant to input i"  true=reboot_code  predicted=general
+  Combination: model first, router backs up: 1 wrong
+     "i saw the pattern but it disappears, how am i meant to input i"  true=reboot_code  predicted=general
