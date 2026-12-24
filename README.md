@@ -4,7 +4,7 @@ A small machine learning project: train a model that reads a player's question a
 
 ORACLE currently routes questions with hand-written logic: rule questions (breaker order, oxygen valves, comms frequency, coolant flow, reboot code) are answered by deterministic code, and everything else goes to a local LLM. This project asks whether a trained text classifier can make the same decision, and where it fails.
 
-**Status:** baseline, character n-gram models and a sentence-embedding model are compared (best so far: embeddings + logistic regression). A larger, independent test set is planned.
+**Status:** baseline, character n-gram models and a sentence-embedding model are compared (best trained model: embeddings + logistic regression), and compared with ORACLE's hand-written router, which currently scores higher. A larger, independent test set is planned.
 
 ## Task
 
@@ -71,18 +71,36 @@ Models F and G use a pretrained sentence-embedding model ([all-MiniLM-L6-v2](htt
 - "comms formula" and "cooling formula" are sometimes swapped: in very short questions the word "formula" outweighs "comms" or "cooling".
 - Short casual questions fail more often than formal ones.
 
+## Comparison with ORACLE's hand-written router
+
+I ran ORACLE's real routing code from [Last Station](https://github.com/Leon6112003/last-station) on the same questions ([scripts/oracle_router_eval.gd](scripts/oracle_router_eval.gd), run headless with Godot 4.7). It ranks the manual pages by keyword score and takes the rule route if a rule page is in the top 2. ORACLE needs no training, so it is scored on the same 110 train + validation rows the models were cross-validated on; the 20 test rows are untouched. Code: [scripts/compare_with_oracle.py](scripts/compare_with_oracle.py); output: [results/oracle_comparison.txt](results/oracle_comparison.txt).
+
+| | ORACLE router | Best trained model (F) |
+|---|---|---|
+| 6-label accuracy | 0.945 | 0.889 |
+| 6-label macro F1 | 0.943 | 0.879 |
+| Rule-vs-general accuracy (ORACLE's actual decision) | 0.955 | 0.893 |
+| `reboot_code` F1 | 0.88 | 0.71 |
+
+**The hand-written router is better than the trained model on this data.** It made 6 mistakes in 110 questions. Five are `general` questions that share a word with a rule page: "graphics settings change" and "how do I change the graphics settings" retrieved the oxygen page (its title is "Valve Settings"), "what is the reboot terminal" (and its casual twin) retrieved the reboot code page (also a label-boundary case), and "what does protocol B change" retrieved the comms page. The sixth is a rule question, "what freq do i enter": the router's keyword matching does not know that "freq" means "frequency", an abbreviation case where a trained model can help. The trained model is better than the router only on `oxygen_table` (0.97 against 0.92).
+
+Why I would not read this as "trained models are worse":
+- The router's keywords and rules were written for this exact manual by the Last Station team, so it knows the vocabulary exactly. The questions were drafted from the same manual text, so they share that vocabulary. Real players may type things neither the router nor the model has seen.
+- The trained model saw only about 90 training questions per fold.
+- The two systems make different mistakes, so combining them (for example, trained model as a fallback when the keyword router finds nothing) is worth testing once I have more and independent data.
+
 ## Limitations
 
 - Small dataset (130 questions); validation and test sets have only 1 to 2 questions per rule label, so one mistake moves the scores a lot.
 - The data is AI-drafted, so results may be optimistic compared with real players.
-- I have not yet compared the model with ORACLE's hand-written router on the same questions.
+- The comparison with ORACLE's router uses the same AI-drafted questions, which were written from the same manual the router's keywords come from, so it probably favours the router. An independent test set is needed.
 
 ## Next steps
 
 1. ~~Character n-grams (typos and abbreviations such as "o2", "freq").~~ Done, see Model comparison.
 2. ~~Sentence embeddings~~ Done (model F). Next: fine-tune a small transformer, if more data makes that worthwhile.
 3. About 100 more questions, plus about 30 written by a classmate as an independent test set.
-4. Compare against ORACLE's hand-written router.
+4. ~~Compare against ORACLE's hand-written router.~~ Done: the router wins on this data. Next: test a combination of the router and the trained model.
 5. Evaluate on the test set once, at the end.
 
 ## Reproduce
@@ -94,6 +112,10 @@ python3 -m venv .venv
 .venv/bin/python scripts/baseline.py
 .venv/bin/python scripts/compare_models.py
 .venv/bin/python scripts/embeddings.py   # downloads the embedding model (about 90 MB) on first run
+
+# ORACLE comparison (needs Godot 4 and a checkout of the Last Station project, imported once):
+godot --headless --path <last-station> -s scripts/oracle_router_eval.gd -- data/questions.csv results/oracle_router_predictions.csv
+.venv/bin/python scripts/compare_with_oracle.py
 ```
 
 Requires Python 3, scikit-learn 1.10.0, and (for `embeddings.py`) sentence-transformers 6.3.0 with PyTorch 2.16.0.

@@ -1,0 +1,30 @@
+Rows scored: 110 (train + validation). Test set not used.
+
+                                                ORACLE router  Trained model F
+6-label accuracy                                        0.945            0.889
+6-label macro F1                                        0.943            0.879
+rule-vs-general accuracy (ORACLE's real decision)          0.955            0.893
+rule-vs-general macro F1                                0.954            0.892
+
+Per-label F1:
+label                ORACLE  Model F
+comms_formula          0.91     0.83
+cooling_formula        1.00     0.91
+general                0.95     0.90
+oxygen_table           0.92     0.97
+power_order            1.00     0.95
+reboot_code            0.88     0.71
+
+ORACLE router: 6 wrong of 110. Mistakes by (true -> predicted):
+  general -> oxygen_table: 2
+  general -> reboot_code: 2
+  general -> comms_formula: 1
+  comms_formula -> reboot_code: 1
+
+ORACLE's wrong answers:
+  "how do I change the graphics settings"  true=general  oracle=oxygen_table
+  "what is the reboot terminal"  true=general  oracle=reboot_code
+  "graphics settings change"  true=general  oracle=oxygen_table
+  "reboot terminal what is it"  true=general  oracle=reboot_code
+  "what does protocol B change"  true=general  oracle=comms_formula
+  "what freq do i enter"  true=comms_formula  oracle=reboot_code
