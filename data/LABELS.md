@@ -29,7 +29,7 @@ One label per question. Six labels in total.
 | `group` | The id of the original question. A formal question and its casual rewrite share one group. |
 | `question` | The text a player might type |
 | `label` | One of the six labels above |
-| `source` | `ai_draft` (formal AI draft), `ai_draft_casual` (casual AI rewrite), `ai_draft_hard` (AI-drafted hard case), `self` (written or rewritten by me), `friend` (written by a classmate) |
+| `source` | `ai_draft` (formal AI draft), `ai_draft_casual` (casual AI rewrite), `ai_draft_hard` (AI-drafted hard case), `self` (written or rewritten by me), `friend` (written by a classmate; the classmate says without AI) |
 
 ## Splitting the data (important)
 

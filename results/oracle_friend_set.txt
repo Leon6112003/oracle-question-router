@@ -1,4 +1,4 @@
-ORACLE router on friend_test.csv (35 questions, authorship unverified)
+ORACLE router on friend_test.csv (35 questions)
 6-label accuracy : 0.886
 6-label macro F1 : 0.889
 rule-vs-general accuracy: 0.914

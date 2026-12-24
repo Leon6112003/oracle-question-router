@@ -89,9 +89,9 @@ Why I would not read this as "trained models are worse":
 - The trained model saw only about 90 training questions per fold.
 - The two systems make different mistakes, so combining them (for example, trained model as a fallback when the keyword router finds nothing) is worth testing once I have more and independent data.
 
-## Second question set from a classmate (authorship unverified)
+## Second question set from a classmate
 
-A classmate wrote 35 more questions from a fill-in sheet: [data/friend_test.csv](data/friend_test.csv), 5 per puzzle topic and 10 general. I could not confirm that they wrote them without an AI tool, so the rows are marked `friend_unverified` and I do not call this a human-written test set. The questions are much longer than my casual drafts (12.5 words on average against 3.6), always lowercase and with no abbreviations.
+A classmate wrote 35 more questions from a fill-in sheet: [data/friend_test.csv](data/friend_test.csv), 5 per puzzle topic and 10 general. They told me they wrote them themselves without an AI tool; I have no way to check that independently. The questions are much longer than my casual drafts (12.5 words on average against 3.6), always lowercase and with no abbreviations or typos, so they are a different style from my drafts, which is useful for testing.
 
 ORACLE's router scores **0.886 accuracy and 0.889 macro F1** on these 35 questions (4 mistakes; [results/oracle_friend_set.txt](results/oracle_friend_set.txt)), lower than the 0.945 it scored on my AI-drafted questions. That supports the concern above that AI-drafted questions flatter a keyword router. Its mistakes are all phrasing it has no keywords for ("target numbers for the oxygen controls", "where do i start with the cooling calculation"), the kind of case a trained model could help with.
 
