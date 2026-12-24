@@ -1,0 +1,10 @@
+model                                                val acc val F1 |        CV acc     CV macro F1   reboot_code F1
+--------------------------------------------------------------------------------------------------------------------
+A. word 1-2 grams + logistic regression (baseline)     0.833  0.774 |  0.805+/-0.016    0.761+/-0.021     0.470+/-0.05
+B. char 2-5 grams + logistic regression                0.889  0.817 |  0.856+/-0.011    0.828+/-0.011     0.586+/-0.04
+C. words + chars + logistic regression                 0.889  0.817 |  0.856+/-0.007    0.823+/-0.011     0.569+/-0.03
+D. char 2-5 grams + linear SVM                         0.889  0.817 |  0.858+/-0.007    0.826+/-0.010     0.616+/-0.03
+E. words + chars + linear SVM                          0.833  0.774 |  0.864+/-0.008    0.831+/-0.014     0.630+/-0.05
+
+CV = group-aware 5-fold on train+val (110 rows), repeated over seeds [0, 1, 2, 3, 4].
+Validation has only 18 rows, so treat its numbers as rough. The test set was not used.
