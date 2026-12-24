@@ -4,7 +4,7 @@ A small machine learning project: train a model that reads a player's question a
 
 ORACLE currently routes questions with hand-written logic: rule questions (breaker order, oxygen valves, comms frequency, coolant flow, reboot code) are answered by deterministic code, and everything else goes to a local LLM. This project asks whether a trained text classifier can make the same decision, and where it fails.
 
-**Status:** baseline and character n-gram comparison done (TF-IDF with logistic regression or linear SVM). Sentence embeddings and a larger, independent test set are planned.
+**Status:** baseline, character n-gram models and a sentence-embedding model are compared (best so far: embeddings + logistic regression). A larger, independent test set is planned.
 
 ## Task
 
@@ -58,8 +58,12 @@ Five variants, scored with group-aware 5-fold cross-validation on train + valida
 | C. words + characters + logistic regression | 0.856 ± 0.007 | 0.823 ± 0.011 | 0.57 |
 | D. character 2-5 grams + linear SVM | 0.858 ± 0.007 | 0.826 ± 0.010 | 0.62 |
 | E. words + characters + linear SVM | 0.864 ± 0.008 | 0.831 ± 0.014 | 0.63 |
+| F. sentence embeddings (MiniLM) + logistic regression | 0.889 ± 0.004 | 0.879 ± 0.005 | 0.72 |
+| G. embeddings + character 2-5 grams + logistic regression | 0.871 ± 0.011 | 0.854 ± 0.011 | 0.64 |
 
 Character n-grams improve macro F1 by about 6 to 7 points over the word-only baseline, and `reboot_code` improves most. Models B to E are within about one standard deviation of each other, so I cannot say which of them is best on this much data. The single-run numbers in the Baseline section above differ slightly from model A here because this table averages 5 seeds.
+
+Models F and G use a pretrained sentence-embedding model ([all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2), about 90 MB, not fine-tuned) that turns each question into a 384-number vector; a logistic regression is trained on top of it (code: [scripts/embeddings.py](scripts/embeddings.py), output: [results/embeddings_comparison.txt](results/embeddings_comparison.txt)). Model F is the best so far: macro F1 0.879 against 0.831 for the best character n-gram model, and `reboot_code` F1 rises to 0.72. The gap is several standard deviations, larger than the differences among models B to E. Adding character n-grams to the embeddings (G) did not help. The classifier setting `C=10` was my first guess and was not tuned. All results come from 110 AI-drafted questions, so treat them as a first estimate, not a final accuracy.
 
 ### Error analysis
 
@@ -76,7 +80,7 @@ Character n-grams improve macro F1 by about 6 to 7 points over the word-only bas
 ## Next steps
 
 1. ~~Character n-grams (typos and abbreviations such as "o2", "freq").~~ Done, see Model comparison.
-2. Sentence embeddings, then a small fine-tuned transformer.
+2. ~~Sentence embeddings~~ Done (model F). Next: fine-tune a small transformer, if more data makes that worthwhile.
 3. About 100 more questions, plus about 30 written by a classmate as an independent test set.
 4. Compare against ORACLE's hand-written router.
 5. Evaluate on the test set once, at the end.
@@ -89,6 +93,7 @@ python3 -m venv .venv
 .venv/bin/python scripts/split_data.py
 .venv/bin/python scripts/baseline.py
 .venv/bin/python scripts/compare_models.py
+.venv/bin/python scripts/embeddings.py   # downloads the embedding model (about 90 MB) on first run
 ```
 
-Requires Python 3 and scikit-learn 1.10.0.
+Requires Python 3, scikit-learn 1.10.0, and (for `embeddings.py`) sentence-transformers 6.3.0 with PyTorch 2.16.0.
