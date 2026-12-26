@@ -6,6 +6,16 @@ ORACLE currently routes questions with hand-written logic: rule questions (break
 
 **Status:** done as a first version. I compared word and character n-gram models and a sentence-embedding model, compared them with ORACLE's hand-written router, and ran a final evaluation once on two held-out question sets. See [Final results](#final-results).
 
+## Result in brief
+
+- A sentence-embedding model (MiniLM + logistic regression) scored **0.903 accuracy** in cross-validation on 132 questions; ORACLE's hand-written keyword router scored **0.894** on the same rows. That gap is inside the run-to-run variation.
+- Scored once on two held-out sets, the embedding model got **28 of 28** (my split) and **34 of 35** (a classmate's questions); the router got **27 of 28** and **31 of 35**.
+- Those sets are tiny, so I do not claim the model is reliably better, only that it is at least as good on this task and copes better with phrasings the router has no keywords for. 130 of the 160 questions were AI-drafted and reviewed by me; see [Limitations](#limitations).
+
+![Cross-validation accuracy of each model and the ORACLE router](results/cv_accuracy.png)
+
+*Dot = mean over 5 seeds of 5-fold group-aware cross-validation, bar = 1 standard deviation. Drawn by [scripts/make_figure.py](scripts/make_figure.py) from the files in `results/`.*
+
 ## Task
 
 Predict one of six labels from a short question:
@@ -131,9 +141,10 @@ python3 -m venv .venv
 godot --headless --path <last-station> -s scripts/oracle_router_eval.gd -- data/questions.csv results/oracle_router_predictions.csv
 godot --headless --path <last-station> -s scripts/oracle_router_eval.gd -- data/friend_test.csv results/oracle_router_friend_predictions.csv
 .venv/bin/python scripts/compare_with_oracle.py
+.venv/bin/python scripts/make_figure.py        # redraws results/cv_accuracy.png (needs matplotlib)
 
 # Final evaluation: run once, after the training data is frozen
 .venv/bin/python scripts/final_evaluation.py
 ```
 
-Requires Python 3, scikit-learn 1.10.0, and (for the embedding scripts) sentence-transformers 6.3.0 with PyTorch 2.16.0.
+Requires Python 3, scikit-learn 1.10.0, and (for the embedding scripts) sentence-transformers 6.3.0 with PyTorch 2.16.0, and matplotlib (only for `scripts/make_figure.py`).
